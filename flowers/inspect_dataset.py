@@ -2,13 +2,13 @@ from pathlib import Path
 from PIL import Image
 from collections import Counter
 
-# Dataset path
+
 dataset_path = Path(".")
 
-# Classes
+
 classes = [folder for folder in dataset_path.iterdir() if folder.is_dir()]
 
-# Image extensions
+
 extensions = {".jpg", ".jpeg", ".png"}
 
 total_images = 0
@@ -25,7 +25,7 @@ for folder in classes:
     total_images += len(images)
 
 print("\nTotal images:", total_images)
-#####
+
 widths = []
 heights = []
 corrupted_images = []
