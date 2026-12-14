@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "models"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from train_models import clean_text, color_histogram, make_car_features  # noqa: E402
+from train_models import clean_text, color_histogram, make_car_features
 
 st.set_page_config(page_title="Machine Learning Project", page_icon="🌼", layout="centered")
 st.title("Machine Learning Project")
