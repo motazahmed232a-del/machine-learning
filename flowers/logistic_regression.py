@@ -2,7 +2,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-# Load the split dataset
+
 data = np.load("flowers_split.npz")
 
 X_train = data["X_train"]
@@ -13,7 +13,7 @@ y_train = data["y_train"]
 y_val = data["y_val"]
 y_test = data["y_test"]
 
-# Try different values of C
+
 C_values = [0.01, 0.1, 1, 10]
 
 best_C = None
@@ -42,7 +42,7 @@ for C in C_values:
 print("\nBest C:", best_C)
 print("Best Validation Accuracy:", best_accuracy)
 
-# Train the final model using the best C
+
 final_model = LogisticRegression(
     C=best_C,
     max_iter=1000,
@@ -51,7 +51,7 @@ final_model = LogisticRegression(
 
 final_model.fit(X_train, y_train)
 
-# Evaluate on the test set
+
 y_test_pred = final_model.predict(X_test)
 
 test_accuracy = accuracy_score(y_test, y_test_pred)
