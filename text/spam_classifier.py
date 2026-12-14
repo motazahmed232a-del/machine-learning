@@ -24,23 +24,23 @@ from sklearn.svm import LinearSVC
 warnings.filterwarnings("ignore")
 SEED = 42
 DATA_PATH = sys.argv[1] if len(sys.argv) > 1 else "sms-spam-collection.csv"
-MAX_FEATURES = 5000          # vocabulary size cap for TF-IDF
-C_GRID = [0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100]   # hyperparameter grid
+MAX_FEATURES = 5000
+C_GRID = [0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100]
 
-# ----------------------------------------------------------------------------
-# 1. Load data
-# ----------------------------------------------------------------------------
+
+
+
 df = pd.read_csv(DATA_PATH)[["label", "message"]].dropna()
 n_raw = len(df)
-df = df.drop_duplicates().reset_index(drop=True)   # avoid train/test leakage
+df = df.drop_duplicates().reset_index(drop=True)
 print(f"Rows: {n_raw} -> {len(df)} after removing exact duplicates")
 print(df["label"].value_counts().to_string(), "\n")
 
-# ----------------------------------------------------------------------------
-# 2. Text cleaning: lowercase, strip HTML, punctuation, numbers, stopwords
-# ----------------------------------------------------------------------------
+
+
+
 HTML_RE = re.compile(r"<[^>]+>")
-NON_LETTER_RE = re.compile(r"[^a-z\s]")   # removes punctuation AND digits
+NON_LETTER_RE = re.compile(r"[^a-z\s]")
 STOP = set(ENGLISH_STOP_WORDS)
 
 
@@ -52,21 +52,21 @@ def clean_text(text: str) -> str:
 
 
 df["clean"] = df["message"].apply(clean_text)
-y = (df["label"] == "spam").astype(int).values          # spam = 1
+y = (df["label"] == "spam").astype(int).values
 class_names = ["ham", "spam"]
 
-# ----------------------------------------------------------------------------
-# 3. Train / validation / test split  (70 / 15 / 15, stratified)
-# ----------------------------------------------------------------------------
+
+
+
 X_tr, X_tmp, y_tr, y_tmp = train_test_split(
     df["clean"], y, test_size=0.30, stratify=y, random_state=SEED)
 X_val, X_te, y_val, y_te = train_test_split(
     X_tmp, y_tmp, test_size=0.50, stratify=y_tmp, random_state=SEED)
 print(f"Train {len(X_tr)} | Validation {len(X_val)} | Test {len(X_te)}\n")
 
-# ----------------------------------------------------------------------------
-# 4. Feature extraction: TF-IDF (fit on TRAIN only)
-# ----------------------------------------------------------------------------
+
+
+
 tfidf = TfidfVectorizer(max_features=MAX_FEATURES, ngram_range=(1, 1))
 Xtr = tfidf.fit_transform(X_tr)
 Xval = tfidf.transform(X_val)
@@ -75,10 +75,10 @@ vocab_size = len(tfidf.vocabulary_)
 print(f"TF-IDF vocabulary size used: {vocab_size} "
       f"(max_features={MAX_FEATURES}, unigrams)\n")
 
-# ----------------------------------------------------------------------------
-# 5. Hyperparameter tuning on the VALIDATION set (C for both models)
-#    Selection metric: F1 of the spam class (data is imbalanced).
-# ----------------------------------------------------------------------------
+
+
+
+
 def make_model(name, C):
     if name == "Logistic Regression":
         return LogisticRegression(C=C, class_weight="balanced",
@@ -95,16 +95,16 @@ for name in models:
         m = make_model(name, C).fit(Xtr, y_tr)
         scores.append(f1_score(y_val, m.predict(Xval), pos_label=1))
     val_curves[name] = scores
-    best_C = C_GRID[int(np.argmax(scores))]      # first best (smaller C) on ties
+    best_C = C_GRID[int(np.argmax(scores))]
     best[name] = {"C": best_C, "val_f1": max(scores)}
     print(f"{name}: validation spam-F1 per C")
     for C, s in zip(C_GRID, scores):
         print(f"   C={C:<6} F1={s:.4f}{'  <-- best' if C == best_C else ''}")
     print()
 
-# ----------------------------------------------------------------------------
-# 6. Final evaluation on the UNSEEN test set
-# ----------------------------------------------------------------------------
+
+
+
 results, cms = {}, {}
 for name in models:
     model = make_model(name, best[name]["C"]).fit(Xtr, y_tr)
@@ -125,9 +125,9 @@ for name in models:
     print("\n" + classification_report(y_te, pred, target_names=class_names,
                                       digits=4))
 
-# ----------------------------------------------------------------------------
-# 7. Visual summary
-# ----------------------------------------------------------------------------
+
+
+
 fig, axes = plt.subplots(2, 2, figsize=(12, 9))
 
 ax = axes[0, 0]
