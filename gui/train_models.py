@@ -42,10 +42,10 @@ def clean_numeric_data(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def make_car_features(frame: pd.DataFrame, columns=None) -> pd.DataFrame:
-    # During training, drop one category per field to match the notebook.
-    # At inference, keep all row-level dummy columns before reindexing to the
-    # saved training schema; drop_first=True on a single row would drop its
-    # only make and model and encode the car as the baseline categories.
+
+
+
+
     cats = pd.get_dummies(
         frame[["Car Make", "Car Model"]], drop_first=columns is None, dtype=float
     )
